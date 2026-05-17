@@ -120,4 +120,4 @@ No `identity`, no `alarms`, no background service worker.
 
 ## License
 
-ISC
+Copyright (c) 2026 Aatmik Panse. Personal and non-commercial use only — selling, sublicensing, or commercial redistribution requires explicit written permission. See [LICENCE](./LICENCE).

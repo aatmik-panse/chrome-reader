@@ -11,8 +11,8 @@
     "test:watch": "vitest"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Aatmik Panse",
+  "license": "SEE LICENSE IN ../LICENCE",
   "dependencies": {
     "crypto-js": "^4.2.0",
     "epubjs": "^0.3.93",
