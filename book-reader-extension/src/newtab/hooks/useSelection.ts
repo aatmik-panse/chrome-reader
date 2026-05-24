@@ -124,10 +124,16 @@ function ensureActiveSelectionHighlightStyle(): void {
   if (document.getElementById(ACTIVE_SELECTION_STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = ACTIVE_SELECTION_STYLE_ID;
+  // Skip the active-selection paint inside saved highlight marks so existing
+  // highlights stay fully visible while the user drags out a new selection.
   style.textContent = `
     ::highlight(${ACTIVE_SELECTION_HIGHLIGHT}) {
       background-color: var(--reader-selection-bg);
       color: var(--reader-selection-text);
+    }
+    mark[data-hl]::highlight(${ACTIVE_SELECTION_HIGHLIGHT}) {
+      background-color: transparent !important;
+      color: inherit !important;
     }
   `;
   document.head.appendChild(style);

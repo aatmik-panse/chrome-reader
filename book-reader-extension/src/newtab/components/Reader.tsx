@@ -5,7 +5,7 @@ import PdfViewer from "./pdf/PdfViewer";
 import { useSelection, type SelectionOffsets } from "../hooks/useSelection";
 import SelectionToolbar, { ToolbarAction, HighlightColor } from "./SelectionToolbar";
 import { Highlight } from "../lib/highlights/types";
-import { renderHighlights, clearHighlights } from "../lib/highlights/render";
+import { renderEpubHighlightOverlays, clearHighlightOverlays } from "../lib/highlights/render";
 import { findOverlappingHighlights, offsetsFromRange } from "../lib/highlights/anchor";
 
 interface ReaderProps {
@@ -67,6 +67,8 @@ function Reader({
 }: ReaderProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const proseRef = useRef<HTMLDivElement>(null);
+  const proseWrapperRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restoredRef = useRef(false);
   const [showNav, setShowNav] = useState(false);
@@ -115,17 +117,42 @@ function Reader({
 
   useEffect(() => { restoredRef.current = false; }, [chapterIndex]);
 
+  // EPUB highlights render as absolutely-positioned overlay divs in a sibling
+  // layer above the prose text. This avoids mutating the prose DOM, which
+  // useSelection's active-selection fallback wraps text nodes inside during
+  // selection — a `<mark data-hl>` based renderer fought with that wrapping
+  // and randomly lost highlights mid-drag.
   useEffect(() => {
     if (book.format === "pdf") return;
-    const el = proseRef.current;
-    if (!el) return;
-    const handle = requestAnimationFrame(() => {
-      if (!proseRef.current) return;
-      renderHighlights(proseRef.current, plainText, chapterIndex, highlights, onHighlightClick);
-    });
+    const wrapper = proseWrapperRef.current;
+    const prose = proseRef.current;
+    const overlay = overlayRef.current;
+    if (!wrapper || !prose || !overlay) return;
+    let handle = 0;
+    const render = () => {
+      if (!proseWrapperRef.current || !proseRef.current || !overlayRef.current) return;
+      renderEpubHighlightOverlays(
+        proseWrapperRef.current,
+        proseRef.current,
+        overlayRef.current,
+        plainText,
+        chapterIndex,
+        highlights,
+        onHighlightClick
+      );
+    };
+    handle = requestAnimationFrame(render);
+    // Recompute overlay positions when the prose box reflows (font-size /
+    // line-height changes, container resize, etc.).
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
+      cancelAnimationFrame(handle);
+      handle = requestAnimationFrame(render);
+    }) : null;
+    if (ro) ro.observe(prose);
     return () => {
       cancelAnimationFrame(handle);
-      if (proseRef.current) clearHighlights(proseRef.current);
+      if (ro) ro.disconnect();
+      if (overlayRef.current) clearHighlightOverlays(overlayRef.current);
     };
   }, [content, highlights, plainText, chapterIndex, book.format, onHighlightClick]);
 
@@ -304,7 +331,21 @@ function Reader({
         </div>
 
         <div className="max-w-2xl mx-auto px-6 pb-28">
-          <div ref={attachProseRef} onClick={handleProseClick} className="prose-reader" dangerouslySetInnerHTML={{ __html: content }} />
+          <div ref={proseWrapperRef} className="relative">
+            <div
+              ref={overlayRef}
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{ zIndex: 0 }}
+            />
+            <div
+              ref={attachProseRef}
+              onClick={handleProseClick}
+              className="prose-reader relative"
+              style={{ zIndex: 1 }}
+              dangerouslySetInnerHTML={{ __html: content }}
+            />
+          </div>
         </div>
 
         {content && (

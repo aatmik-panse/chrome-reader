@@ -111,6 +111,13 @@ html.reader-sticky-selection-active .textLayer ::selection {
   color: var(--reader-selection-text);
 }
 
+/* Keep saved highlights fully visible while a selection is being made: a
+ * solid-ish selection background would otherwise paint over the mark's color
+ * and look as though the highlight had been deleted. */
+mark[data-hl]::selection { background-color: transparent !important; color: inherit !important; }
+mark[data-hl] *::selection { background-color: transparent !important; color: inherit !important; }
+mark[data-hl] .reader-active-selection-mark { background-color: transparent !important; color: inherit !important; }
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

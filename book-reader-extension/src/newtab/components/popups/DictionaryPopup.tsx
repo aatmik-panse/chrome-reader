@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { DictEntry } from "../../lib/dictionary";
 import { useDismissable } from "../../hooks/useClickOutside";
+import { useAnchoredPopupPosition } from "../../hooks/useAnchoredPopupPosition";
 import AudioButton from "../AudioButton";
 
 interface Props {
@@ -22,9 +23,8 @@ interface Props {
 
 export default function DictionaryPopup(props: Props) {
   const { loading, entry, notFoundWord, rect, selectionText, contextSentence, isSaved, audioUrlFromEntry, onAutoSave, onUnsave, onClose } = props;
-  const top = rect.bottom + 8;
-  const left = rect.left;
   const ref = useDismissable<HTMLDivElement>(true, onClose);
+  const pos = useAnchoredPopupPosition(ref, rect);
 
   const [autoSaveFired, setAutoSaveFired] = useState(false);
   useEffect(() => {
@@ -39,10 +39,17 @@ export default function DictionaryPopup(props: Props) {
   return (
     <div
       ref={ref}
-      className="fixed z-50 clay-card !p-3 w-72 max-h-80 overflow-y-auto"
-      style={{ top, left }}
+      // max-h + flex-col so only the meanings list scrolls. The outer card
+      // stays `overflow-visible` so the speaker button's "Pronounce" tooltip,
+      // which renders above the button via absolute positioning, isn't clipped.
+      className="fixed z-50 clay-card !p-3 w-72 max-h-80 flex flex-col"
+      style={{
+        top: pos?.top ?? -9999,
+        left: pos?.left ?? 0,
+        visibility: pos ? "visible" : "hidden",
+      }}
     >
-      <div className="flex justify-between items-start mb-2 gap-2">
+      <div className="flex justify-between items-start mb-2 gap-2 flex-shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <p className="text-sm font-semibold truncate">{entry?.word ?? notFoundWord ?? "…"}</p>
@@ -67,21 +74,23 @@ export default function DictionaryPopup(props: Props) {
           <button onClick={onClose} className="text-silver text-xs px-1">✕</button>
         </div>
       </div>
-      {loading && <p className="text-xs text-silver">Looking up…</p>}
-      {!loading && !entry && notFoundWord && (
-        <p className="text-xs text-silver">No definition found for "{notFoundWord}".</p>
-      )}
-      {entry?.meanings.map((m, i) => (
-        <div key={i} className="mb-2">
-          <p className="text-xs italic text-silver mb-0.5">{m.partOfSpeech}</p>
-          {m.definitions.slice(0, 3).map((d, j) => (
-            <div key={j} className="text-xs mb-1">
-              <p>{d.definition}</p>
-              {d.example && <p className="text-silver italic mt-0.5">"{d.example}"</p>}
-            </div>
-          ))}
-        </div>
-      ))}
+      <div className="overflow-y-auto flex-1 min-h-0">
+        {loading && <p className="text-xs text-silver">Looking up…</p>}
+        {!loading && !entry && notFoundWord && (
+          <p className="text-xs text-silver">No definition found for "{notFoundWord}".</p>
+        )}
+        {entry?.meanings.map((m, i) => (
+          <div key={i} className="mb-2">
+            <p className="text-xs italic text-silver mb-0.5">{m.partOfSpeech}</p>
+            {m.definitions.slice(0, 3).map((d, j) => (
+              <div key={j} className="text-xs mb-1">
+                <p>{d.definition}</p>
+                {d.example && <p className="text-silver italic mt-0.5">"{d.example}"</p>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

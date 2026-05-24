@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Highlight, HighlightColor } from "../../lib/highlights/types";
 import { useDismissable } from "../../hooks/useClickOutside";
+import { useAnchoredPopupPosition } from "../../hooks/useAnchoredPopupPosition";
 
 const COLORS: HighlightColor[] = ["yellow", "green", "pink", "blue"];
 const SWATCH: Record<HighlightColor, string> = {

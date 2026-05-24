@@ -34,8 +34,6 @@ const COLOR_SWATCH: Record<HighlightColor, string> = {
 };
 
 export default function SelectionToolbar({ rect, hasExplain, aiAvailable, isPdf, overlappingHighlightIds, onAction }: Props) {
-  const top = Math.max(rect.top - 48, 8);
-  const left = rect.left + rect.width / 2;
   const [showColors, setShowColors] = React.useState(false);
   const overlapping = overlappingHighlightIds ?? [];
   const hasOverlap = overlapping.length > 0;
@@ -44,16 +42,60 @@ export default function SelectionToolbar({ rect, hasExplain, aiAvailable, isPdf,
   }, []);
   const buttonClass = "text-xs !py-1 !px-2 clay-btn-white pointer-events-auto";
 
+  const toolbarRef = React.useRef<HTMLDivElement>(null);
+  // `flipBelow` is true when there's not enough room above the selection for
+  // the toolbar + its hover tooltips. Inner Tooltips then render below buttons
+  // so they don't clip off the top of the viewport.
+  const [layout, setLayout] = React.useState<{ top: number; left: number; flipBelow: boolean } | null>(null);
+
+  React.useLayoutEffect(() => {
+    const el = toolbarRef.current;
+    if (!el) return;
+    const margin = 8;
+    const innerTooltipRoom = 28; // height of a hover tooltip above a button
+    const tbWidth = el.offsetWidth;
+    const tbHeight = el.offsetHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Clamp horizontally so the centered toolbar (-translate-x-1/2) stays in view.
+    const halfW = tbWidth / 2;
+    const desiredCenter = rect.left + rect.width / 2;
+    const left = Math.max(halfW + margin, Math.min(desiredCenter, vw - halfW - margin));
+
+    // Prefer above the selection. Need room for toolbar height + hover tooltip
+    // above it. If not enough room, flip below.
+    const roomAbove = rect.top;
+    const needsAbove = tbHeight + innerTooltipRoom + margin;
+    let top: number;
+    let flipBelow = false;
+    if (roomAbove >= needsAbove) {
+      top = rect.top - tbHeight - margin;
+    } else {
+      flipBelow = true;
+      top = Math.min(rect.bottom + margin, vh - tbHeight - margin);
+    }
+    setLayout({ top, left, flipBelow });
+  }, [rect.left, rect.top, rect.right, rect.bottom, rect.width, rect.height, showColors, hasOverlap, aiAvailable, hasExplain]);
+
+  const tooltipPos: "top" | "bottom" = layout?.flipBelow ? "bottom" : "top";
+  const positioned = layout !== null;
+
   return (
     <div
+      ref={toolbarRef}
       data-selection-toolbar
       className="fixed z-50 -translate-x-1/2 clay-card flex items-center gap-1 !rounded-[1584px] px-2 py-1 shadow-md pointer-events-none select-none"
-      style={{ top, left }}
+      style={{
+        top: layout?.top ?? -9999,
+        left: layout?.left ?? 0,
+        visibility: positioned ? "visible" : "hidden",
+      }}
     >
       {showColors ? (
         <>
           {(Object.keys(COLOR_SWATCH) as HighlightColor[]).map((c) => (
-            <Tooltip key={c} label={`Highlight ${c}`} position="top" delay={200}>
+            <Tooltip key={c} label={`Highlight ${c}`} position={tooltipPos} delay={200}>
               <button
                 aria-label={`Highlight ${c}`}
                 className="w-6 h-6 rounded-full border border-oat pointer-events-auto"
@@ -77,7 +119,7 @@ export default function SelectionToolbar({ rect, hasExplain, aiAvailable, isPdf,
       ) : (
         <>
           {hasOverlap ? (
-            <Tooltip label="Remove existing highlight" position="top" delay={200}>
+            <Tooltip label="Remove existing highlight" position={tooltipPos} delay={200}>
               <button
                 className="text-xs !py-1 !px-2.5 clay-btn-white text-pomegranate-400 inline-flex items-center gap-1 pointer-events-auto"
                 onPointerDown={keepSelectionAlive}
@@ -90,31 +132,31 @@ export default function SelectionToolbar({ rect, hasExplain, aiAvailable, isPdf,
               </button>
             </Tooltip>
           ) : (
-            <Tooltip label="Highlight selected text" position="top" delay={200}>
+            <Tooltip label="Highlight selected text" position={tooltipPos} delay={200}>
               <button className={buttonClass} onPointerDown={keepSelectionAlive} onClick={() => setShowColors(true)}>
                 Highlight
               </button>
             </Tooltip>
           )}
-          <Tooltip label="Look up definition" position="top" delay={200}>
+          <Tooltip label="Look up definition" position={tooltipPos} delay={200}>
             <button className={buttonClass} onPointerDown={keepSelectionAlive} onClick={() => onAction("define")}>
               Define
             </button>
           </Tooltip>
           {aiAvailable && (
-            <Tooltip label="Translate to your language" position="top" delay={200}>
+            <Tooltip label="Translate to your language" position={tooltipPos} delay={200}>
               <button className={buttonClass} onPointerDown={keepSelectionAlive} onClick={() => onAction("translate")}>
                 Translate
               </button>
             </Tooltip>
           )}
-          <Tooltip label="Search on Google" position="top" delay={200}>
+          <Tooltip label="Search on Google" position={tooltipPos} delay={200}>
             <button className={buttonClass} onPointerDown={keepSelectionAlive} onClick={() => onAction("search")}>
               Web
             </button>
           </Tooltip>
           {hasExplain && (
-            <Tooltip label="Explain with AI" position="top" delay={200}>
+            <Tooltip label="Explain with AI" position={tooltipPos} delay={200}>
               <button className={buttonClass} onPointerDown={keepSelectionAlive} onClick={() => onAction("explain")}>
                 Explain
               </button>
