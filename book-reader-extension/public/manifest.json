@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Instant Book Reader",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Replace New Tab with a focused EPUB, PDF & TXT reader. Highlights, vocabulary, 15+ themes, optional BYOK AI assistant.",
   "permissions": ["storage", "tabs"],
   "chrome_url_overrides": {

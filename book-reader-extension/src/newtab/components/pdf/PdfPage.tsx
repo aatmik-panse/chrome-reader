@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, memo } from "react";
 import type { PdfColorMode } from "./PdfViewer";
 import { renderPdfHighlights, clearPdfHighlights } from "../../lib/highlights/pdfRender";
+import type { PdfPageColors } from "../../lib/themes/pdfPageColors";
 import "./pdfTextLayer.css";
 
 interface PdfPageProps {
@@ -8,6 +9,8 @@ interface PdfPageProps {
   pageNumber: number;
   zoom: number;
   colorMode: PdfColorMode;
+  /** Theme colors for pdf.js to recolor the page. Used only when colorMode is "theme". */
+  pageColors?: PdfPageColors | null;
   maxWidth: number;
   highlights?: import("../../lib/highlights/types").Highlight[];
   onHighlightClick?: (id: string, rect: DOMRect) => void;
@@ -17,6 +20,8 @@ const COLOR_FILTERS: Record<PdfColorMode, string> = {
   normal: "none",
   dark: "invert(0.88) hue-rotate(180deg)",
   sepia: "sepia(0.3) brightness(0.95)",
+  // pdf.js recolors the canvas itself with pageColors, so no CSS filter.
+  theme: "none",
 };
 
 function isCancellation(err: any): boolean {
@@ -26,7 +31,7 @@ function isCancellation(err: any): boolean {
   return false;
 }
 
-const PdfPage = memo(function PdfPage({ pdfDoc, pageNumber, zoom, colorMode, maxWidth, highlights = [], onHighlightClick }: PdfPageProps) {
+const PdfPage = memo(function PdfPage({ pdfDoc, pageNumber, zoom, colorMode, pageColors = null, maxWidth, highlights = [], onHighlightClick }: PdfPageProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
@@ -37,6 +42,10 @@ const PdfPage = memo(function PdfPage({ pdfDoc, pageNumber, zoom, colorMode, max
   highlightsRef.current = highlights;
   const onHighlightClickRef = useRef(onHighlightClick);
   onHighlightClickRef.current = onHighlightClick;
+
+  const themeColors = colorMode === "theme" ? pageColors : null;
+  const themeFg = themeColors?.foreground;
+  const themeBg = themeColors?.background;
 
   useEffect(() => {
     let cancelled = false;
@@ -68,9 +77,16 @@ const PdfPage = memo(function PdfPage({ pdfDoc, pageNumber, zoom, colorMode, max
         canvas.style.height = `${Math.floor(viewport.height)}px`;
 
         const ctx = canvas.getContext("2d")!;
-        ctx.scale(dpr, dpr);
 
-        const task = page.render({ canvasContext: ctx, viewport });
+        // Pass the device-pixel scale as a render transform, not ctx.scale().
+        // pdf.js applies the pageColors filter with drawImage after it restores
+        // the context, so a leftover ctx.scale() would draw the recolored page at the wrong size.
+        const task = page.render({
+          canvasContext: ctx,
+          viewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+          pageColors: themeColors ?? undefined,
+        });
         renderTaskRef.current = task;
         await task.promise;
         if (cancelled) return;
@@ -127,7 +143,9 @@ const PdfPage = memo(function PdfPage({ pdfDoc, pageNumber, zoom, colorMode, max
       cancelled = true;
       cancelTasks();
     };
-  }, [pdfDoc, pageNumber, zoom, maxWidth]);
+  // themeColors is rebuilt from themeFg/themeBg, so the strings are the real dependencies.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfDoc, pageNumber, zoom, maxWidth, themeFg, themeBg]);
 
   // Re-render highlight overlays when highlights change (without rerunning canvas/text-layer rendering)
   useEffect(() => {

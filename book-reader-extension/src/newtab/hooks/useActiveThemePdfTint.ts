@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { PdfTint } from "../lib/themes/types";
 
 const PDF_TINT_CSS_VAR = "--pdf-tint";
-const VALID_PDF_TINTS: ReadonlySet<PdfTint> = new Set<PdfTint>(["normal", "dark", "sepia"]);
+const VALID_PDF_TINTS: ReadonlySet<PdfTint> = new Set<PdfTint>(["normal", "dark", "sepia", "theme"]);
 const DATA_THEME_ATTR = "data-theme";
 const DARK_CLASS_NAME = "dark";
 const FALLBACK_TINT: PdfTint = "normal";

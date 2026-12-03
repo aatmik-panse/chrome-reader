@@ -8,7 +8,7 @@
  */
 
 export type ThemeMode = "light" | "dark";
-export type PdfTint = "normal" | "dark" | "sepia";
+export type PdfTint = "normal" | "dark" | "sepia" | "theme";
 
 export interface ThemeTokens {
   cream: string;

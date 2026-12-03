@@ -24,6 +24,7 @@ const VIEW_MODE_OPTIONS: { id: PdfViewMode; label: string }[] = [
 ];
 
 const PDF_TINT_OPTIONS: { id: PdfTint; label: string }[] = [
+  { id: "theme", label: "Match theme" },
   { id: "normal", label: "Normal" },
   { id: "dark", label: "Dark" },
   { id: "sepia", label: "Sepia" },
