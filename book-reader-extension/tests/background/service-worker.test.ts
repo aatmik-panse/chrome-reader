@@ -11,8 +11,10 @@ describe("isInterceptableNewTabUrl", () => {
     expect(isInterceptableNewTabUrl("chrome://start-page/")).toBe(true);
   });
 
-  it("matchesStandardNewTab", () => {
-    expect(isInterceptableNewTabUrl("chrome://newtab/")).toBe(true);
+  it("leavesChromeNewTabAloneSoTheNativeOverrideKeepsAnEmptyAddressBar", () => {
+    // Chrome reports chrome://newtab/ while it shows our override. A redirect
+    // there swaps the page for the raw chrome-extension:// URL in the address bar.
+    expect(isInterceptableNewTabUrl("chrome://newtab/")).toBe(false);
   });
 
   it("ignoresUndefinedUrl", () => {
