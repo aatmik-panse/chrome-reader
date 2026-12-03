@@ -7,9 +7,8 @@
  * our reader never loads. This worker watches for those internal new-tab URLs
  * and redirects them to our actual new-tab page.
  *
- * In Chrome/Edge/Brave the override works natively, the tab opens directly on
- * our extension URL, and these listeners simply never match — so the worker is
- * a harmless no-op there.
+ * In Chrome/Edge/Brave the override works natively and the tab URL stays
+ * chrome://newtab/, which this worker leaves alone.
  */
 
 /** Path of the reader new-tab page inside the built extension. */
@@ -18,7 +17,8 @@ const NEW_TAB_PAGE = "src/newtab/index.html";
 /** Internal new-tab URLs we should hijack and replace with our reader. */
 const INTERCEPTABLE_NEW_TAB_URLS = [
   "chrome://start-page/", // Dia
-  "chrome://newtab/", // standard new tab (Chromium forks that ignore the override)
+  // Never chrome://newtab/. Chrome reports that URL while it shows our override,
+  // so a redirect there puts the raw chrome-extension:// URL in the address bar.
 ];
 
 /**
