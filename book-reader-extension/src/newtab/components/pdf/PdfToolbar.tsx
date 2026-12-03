@@ -60,6 +60,17 @@ const VIEW_MODES: { id: PdfViewMode; label: string; icon: React.ReactNode }[] = 
 
 const COLOR_MODES: { id: PdfColorMode; label: string; icon: React.ReactNode }[] = [
   {
+    id: "theme",
+    label: "Match theme",
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7 1.5a5.5 5.5 0 1 0 0 11c.6 0 1-.4 1-1 0-.3-.1-.5-.3-.7-.2-.2-.3-.4-.3-.7 0-.5.4-.9 1-.9h1.1c1.6 0 2.9-1.3 2.9-2.9C12.4 3.7 10 1.5 7 1.5z" />
+        <circle cx="4.5" cy="6" r="0.6" />
+        <circle cx="7" cy="4.2" r="0.6" />
+      </svg>
+    ),
+  },
+  {
     id: "normal",
     label: "Normal",
     icon: (

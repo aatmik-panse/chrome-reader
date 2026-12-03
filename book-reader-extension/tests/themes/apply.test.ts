@@ -80,7 +80,7 @@ describe("applyTheme", () => {
   it("setsPdfTintInlineSoPdfViewerCanRead", () => {
     applyTheme("sepia", NO_CUSTOM_THEMES);
 
-    expect(document.documentElement.style.getPropertyValue("--pdf-tint").trim()).toBe("sepia");
+    expect(document.documentElement.style.getPropertyValue("--pdf-tint").trim()).toBe("theme");
   });
 
   it("activatesEveryRegisteredPresetWithoutThrowing", () => {

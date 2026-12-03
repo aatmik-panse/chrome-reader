@@ -146,7 +146,8 @@ export async function getCurrentBook(): Promise<string | null> {
 
 // Settings
 export type PdfViewMode = "single" | "continuous" | "spread";
-export type PdfTint = "normal" | "dark" | "sepia";
+export type { PdfTint } from "./themes/types";
+import type { PdfTint } from "./themes/types";
 
 /** Default theme id used when nothing is stored or migration cannot resolve one. */
 const DEFAULT_THEME_ID = "light";

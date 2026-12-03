@@ -56,7 +56,7 @@ const TOKEN_LABEL_BY_KEY: Record<keyof ThemeTokens, string> = {
   "reader-prose-bg": "Reader column bg",
 };
 
-const PDF_TINT_OPTIONS: ReadonlyArray<PdfTint> = ["normal", "dark", "sepia"];
+const PDF_TINT_OPTIONS: ReadonlyArray<PdfTint> = ["theme", "normal", "dark", "sepia"];
 const MODE_OPTIONS: ReadonlyArray<ThemeMode> = ["light", "dark"];
 
 const DEFAULT_NEW_THEME_NAME = "My Theme";
@@ -104,7 +104,7 @@ export default function ThemeBuilder({
   const [name, setName] = useState<string>(existing?.name ?? DEFAULT_NEW_THEME_NAME);
   const [baseId, setBaseId] = useState<string>(existing?.baseId ?? safeInitialBaseId);
   const [mode, setMode] = useState<ThemeMode>(initialMode);
-  const [pdfTint, setPdfTint] = useState<PdfTint>(existing?.pdfTint ?? "normal");
+  const [pdfTint, setPdfTint] = useState<PdfTint>(existing?.pdfTint ?? "theme");
   const [tokens, setTokens] = useState<Partial<ThemeTokens>>(existing?.tokens ?? {});
 
   const previewStyle = useMemo<React.CSSProperties>(

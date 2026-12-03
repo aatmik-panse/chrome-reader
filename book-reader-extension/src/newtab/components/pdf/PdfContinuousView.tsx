@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useMemo, useCallback } from "react";
 import PdfPage from "./PdfPage";
 import type { PdfColorMode } from "./PdfViewer";
+import type { PdfPageColors } from "../../lib/themes/pdfPageColors";
 
 interface PdfContinuousViewProps {
   pdfDoc: any;
@@ -8,6 +9,7 @@ interface PdfContinuousViewProps {
   currentPage: number;
   zoom: number;
   colorMode: PdfColorMode;
+  pageColors?: PdfPageColors | null;
   onPageChange: (page: number, scrollRatio: number) => void;
   initialScrollOffset: number;
   highlights?: import("../../lib/highlights/types").Highlight[];
@@ -24,6 +26,7 @@ export default function PdfContinuousView({
   currentPage,
   zoom,
   colorMode,
+  pageColors = null,
   onPageChange,
   initialScrollOffset,
   highlights = [],
@@ -261,6 +264,7 @@ export default function PdfContinuousView({
                     pageNumber={pageNum}
                     zoom={zoom}
                     colorMode={colorMode}
+                    pageColors={pageColors}
                     maxWidth={pageMaxWidth}
                     highlights={highlights}
                     onHighlightClick={onHighlightClick}

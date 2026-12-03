@@ -63,3 +63,14 @@ describe("useActiveThemePdfTint", () => {
     expect(result.current).toBe("normal");
   });
 });
+
+describe("useActiveThemePdfTint theme mode", () => {
+  it("acceptsThemeAsAValidTint", async () => {
+    const { renderHook } = await import("@testing-library/react");
+    const { useActiveThemePdfTint } = await import("../../src/newtab/hooks/useActiveThemePdfTint");
+    document.documentElement.style.setProperty("--pdf-tint", "theme");
+    const { result } = renderHook(() => useActiveThemePdfTint());
+    expect(result.current).toBe("theme");
+    document.documentElement.style.removeProperty("--pdf-tint");
+  });
+});

@@ -10,9 +10,10 @@ import { useSelection, type SelectionOffsets } from "../../hooks/useSelection";
 import SelectionToolbar, { ToolbarAction, HighlightColor } from "../SelectionToolbar";
 import { findOverlappingHighlights, offsetsFromRange } from "../../lib/highlights/anchor";
 import { useActiveThemePdfTint } from "../../hooks/useActiveThemePdfTint";
+import { useThemePdfPageColors } from "../../hooks/useThemePdfPageColors";
 
 export type PdfViewMode = "single" | "continuous" | "spread";
-export type PdfColorMode = "normal" | "dark" | "sepia";
+export type PdfColorMode = "normal" | "dark" | "sepia" | "theme";
 
 interface PdfViewerProps {
   bookHash: string;
@@ -58,6 +59,8 @@ export default function PdfViewer({ bookHash, initialPage, initialScrollOffset, 
   // useActiveThemePdfTint reads it and re-reads when the html element's data-theme/style/class changes.
   const activeThemePdfTint = useActiveThemePdfTint();
   const colorMode: PdfColorMode = settings.pdfTintOverride ?? activeThemePdfTint;
+  const themePageColors = useThemePdfPageColors();
+  const pageColors = colorMode === "theme" ? themePageColors : null;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
@@ -249,6 +252,7 @@ export default function PdfViewer({ bookHash, initialPage, initialScrollOffset, 
     currentPage,
     zoom,
     colorMode,
+    pageColors,
     onPageChange: handlePageChange,
     initialScrollOffset,
     highlights,
