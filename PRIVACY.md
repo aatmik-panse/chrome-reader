@@ -1,7 +1,7 @@
 # Instant Book Reader — Privacy Policy
 
-**Last updated:** 14 May 2026
-**Applies to:** Instant Book Reader for Chrome (extension ID `beconkamchfbjkplbapbkhmjdmpjfeni`), version 1.1.0 and later.
+**Last updated:** 4 December 2026
+**Applies to:** Instant Book Reader for Chrome (extension ID `beconkamchfbjkplbapbkhmjdmpjfeni`), version 1.2.0 and later.
 
 ## Summary
 
@@ -79,19 +79,20 @@ Instant Book Reader requests the smallest set of permissions needed for its feat
 
 | Permission | Reason |
 |---|---|
-| `storage` | Persist your books, reading positions, highlights, vocabulary, settings, and (if you add one) your AI API key on this device. |
-| Host: `api.dictionaryapi.dev` | Dictionary definitions when you use **Define**. |
-| Host: `translate.google.com` | Pronunciation audio when no other recording is available. |
-| Host: `api.anthropic.com` | Only when you have configured an Anthropic key and trigger an AI action. |
-| Host: `api.openai.com` | Only when you have configured an OpenAI key and trigger an AI action. |
-| Host: `generativelanguage.googleapis.com` | Only when you have configured a Google Gemini key and trigger an AI action. |
-| Host: `openrouter.ai` | Only when you have configured an OpenRouter key and trigger an AI action. |
+| `storage` | Save your books, reading positions, highlights, vocabulary, settings, and optional AI API keys on this device. |
+| `tabs` | Redirect the Dia browser internal start page (`chrome://start-page/`) to the extension New Tab page. The service worker checks only for that URL prefix and does not store, log, or transmit any tab URL or browsing history. |
+| Host: `api.dictionaryapi.dev` | Fetch dictionary definitions when you click **Define**. |
+| Host: `translate.google.com` | Fetch pronunciation audio when no other recording is available. |
+| Host: `api.anthropic.com` | Send requests only when you configure an Anthropic key and trigger an AI action. |
+| Host: `api.openai.com` | Send requests only when you configure an OpenAI key and trigger an AI action. |
+| Host: `generativelanguage.googleapis.com` | Send requests only when you configure a Google Gemini key and trigger an AI action. |
+| Host: `openrouter.ai` | Send requests only when you configure an OpenRouter key and trigger an AI action. |
 
-The extension does **not** request `identity`, `alarms`, `activeTab`, `tabs`, `cookies`, `webRequest`, or any other permission. It does not run content scripts on any web page. It does not run a background service worker.
+The extension does **not** request `identity`, `alarms`, `activeTab`, `cookies`, `webRequest`, or any other permission. It does not inject content scripts into web pages. It bundles its fonts locally and makes zero background network requests. The minimal background service worker handles only the Dia browser New Tab redirect described above.
 
-## What changed from earlier versions (1.0.x → 1.1.0)
+## What changed from earlier versions (1.0.x → 1.2.0)
 
-Versions 1.0.4 and earlier offered an optional Google Sign-In used to enable cloud sync of reading positions, highlights, and vocabulary across devices, plus a server-side AI fallback. Starting with **version 1.1.0**, these features have been removed entirely. The extension no longer requests the `identity` or `alarms` permissions, no longer runs a background service worker, and no longer communicates with any backend operated by the developer.
+Versions 1.0.4 and earlier offered an optional Google Sign-In for cloud sync and a server-side AI fallback. Starting with **version 1.1.0**, the extension removed sign-in, sync, and all backend communication. Starting with **version 1.1.2**, the extension added the `tabs` permission and a minimal background service worker to redirect the Dia browser start page (`chrome://start-page/`) to the New Tab reader. Starting with **version 1.2.0**, the extension bundles its UI fonts locally and sends zero idle network requests.
 
 ## Data retention and deletion
 

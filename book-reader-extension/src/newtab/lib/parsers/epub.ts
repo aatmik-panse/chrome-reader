@@ -8,6 +8,7 @@ import {
   isTocGoodEnough,
   tocQualityScore,
 } from "./toc-quality";
+import { sanitizeEpubHtml } from "./sanitize";
 
 export interface EpubChapter {
   href: string;
@@ -199,7 +200,8 @@ async function loadAllChapters(
       const doc = await book.load(item.href);
       if (!doc) continue;
       const rawHtml = new XMLSerializer().serializeToString(doc as Node);
-      const html = applyResourceSubstitution(substitute, rawHtml, item);
+      const substituted = applyResourceSubstitution(substitute, rawHtml, item);
+      const html = sanitizeEpubHtml(substituted);
       chapters.push({
         href: item.href,
         label: labelByHref.get(item.href) || item.href,

@@ -201,4 +201,67 @@ describe("Reader", () => {
       );
     });
   });
+
+  it("ignores arrow key chapter navigation when focus is inside an editable field", () => {
+    const book = buildEpubBook(`<p>chapter one</p>`);
+    book.epub!.chapters.push({ href: "ch2", label: "Chapter 2", content: "<p>chapter two</p>" });
+    const onPositionChange = vi.fn();
+
+    render(
+      <div>
+        <input aria-label="Search books" />
+        <textarea aria-label="Highlight note" />
+        <Reader
+          book={book}
+          position={initialPosition}
+          settings={DEFAULT_SETTINGS}
+          onSettingsChange={() => undefined}
+          highlights={[]}
+          onPositionChange={onPositionChange}
+          onSelectionAction={() => undefined}
+          onHighlightClick={() => undefined}
+          hasExplain={false}
+          aiAvailable={false}
+        />
+      </div>,
+    );
+
+    fireEvent.keyDown(screen.getByLabelText("Search books"), { key: "ArrowRight" });
+    fireEvent.keyDown(screen.getByLabelText("Highlight note"), { key: "ArrowRight" });
+    expect(onPositionChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(onPositionChange).toHaveBeenCalledWith(1, 0, 50);
+  });
+
+  it("blocks unsafe link schemes in EPUB prose clicks", () => {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    try {
+      const book = buildEpubBook(
+        `<a href="javascript:alert(1)">Bad</a><a href="https://example.com">Good</a>`,
+      );
+      render(
+        <Reader
+          book={book}
+          position={initialPosition}
+          settings={DEFAULT_SETTINGS}
+          onSettingsChange={() => undefined}
+          highlights={[]}
+          onPositionChange={() => undefined}
+          onSelectionAction={() => undefined}
+          onHighlightClick={() => undefined}
+          hasExplain={false}
+          aiAvailable={false}
+        />,
+      );
+
+      fireEvent.click(screen.getByText("Bad"));
+      expect(openSpy).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByText("Good"));
+      expect(openSpy).toHaveBeenCalledWith("https://example.com", "_blank", "noopener,noreferrer");
+    } finally {
+      openSpy.mockRestore();
+    }
+  });
 });

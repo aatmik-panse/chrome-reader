@@ -1,7 +1,4 @@
 import { openDB, IDBPDatabase } from "idb";
-import SHA256 from "crypto-js/sha256";
-import encHex from "crypto-js/enc-hex";
-import WordArray from "crypto-js/lib-typedarrays";
 
 const DB_NAME = "book-reader";
 const DB_VERSION = 2;
@@ -57,10 +54,9 @@ async function getDB(): Promise<IDBPDatabase> {
   });
 }
 
-export function computeFileHash(arrayBuffer: ArrayBuffer): string {
-  const copy = arrayBuffer.slice(0);
-  const wordArray = WordArray.create(copy as any);
-  return SHA256(wordArray).toString(encHex);
+export async function computeFileHash(arrayBuffer: ArrayBuffer): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", arrayBuffer);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function saveBook(
@@ -68,8 +64,7 @@ export async function saveBook(
   data: ArrayBuffer
 ): Promise<void> {
   const db = await getDB();
-  const copy = data.slice(0);
-  await db.put(BOOKS_STORE, { hash, data: copy });
+  await db.put(BOOKS_STORE, { hash, data });
 }
 
 export async function getBook(hash: string): Promise<ArrayBuffer | null> {
@@ -84,7 +79,6 @@ export async function deleteBook(hash: string): Promise<void> {
   await db.delete(BOOKS_STORE, hash);
   await db.delete(META_STORE, hash);
   await db.delete(THUMBNAILS_STORE, hash);
-  await removeBookMeta(hash);
 }
 
 export async function saveThumbnail(hash: string, blob: Blob): Promise<void> {
@@ -111,11 +105,6 @@ export async function getBookMeta(hash: string): Promise<BookMetadata | null> {
 export async function getAllBookMetas(): Promise<BookMetadata[]> {
   const db = await getDB();
   return db.getAll(META_STORE);
-}
-
-async function removeBookMeta(hash: string): Promise<void> {
-  const db = await getDB();
-  await db.delete(META_STORE, hash);
 }
 
 // Reading position — stored in chrome.storage.local for fast sync-compatible access

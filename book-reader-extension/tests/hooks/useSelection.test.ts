@@ -198,7 +198,10 @@ describe("useSelection", () => {
       selectTextOffsets(host, 0, 5);
     });
 
-    await waitFor(() => expect(host.querySelector(".reader-active-selection-mark")?.textContent).toBe("hello"));
+    await waitFor(() => {
+      expect(host.querySelector(".reader-active-selection-mark")?.textContent).toBe("hello");
+      expect(result.current.selection).not.toBeNull();
+    });
     const selectedNode = result.current.selection!.range.startContainer;
 
     act(() => {

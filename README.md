@@ -70,7 +70,7 @@ Then load `book-reader-extension/dist` as an unpacked extension at `chrome://ext
 
 **Reader** — EPUB / PDF / TXT, 15+ themes, custom theme builder, adjustable typography, PDF single/continuous/spread modes, thumbnail strip, nested table of contents, resizable side panels.
 
-**AI assistant (BYOK only)** — summarize chapters, explain selected text, extract key highlights, ask questions. Anthropic / OpenAI / Gemini / OpenRouter. Keys live in `chrome.storage.local`, AES-wrapped, and are sent **directly** to the provider you chose. No proxy, no telemetry.
+**AI assistant (BYOK only)** — summarize chapters, explain selected text, extract key highlights, and ask questions. Supports Anthropic, OpenAI, Gemini, and OpenRouter. Keys stay locally in `chrome.storage.local` and go **directly** from your browser to the provider you select. No proxy, no telemetry.
 
 **Vocabulary & learning** — one-click define with phonetics and audio, inline translation in 10 languages, automatic vocabulary list with source sentences, Leitner-box spaced repetition (1d → 3d → 7d → 14d → 30d → mastered), quiz mode, CSV export for Anki or Notion.
 
@@ -93,10 +93,10 @@ PRs welcome. Feature suggestions welcome. Bug reports especially welcome.
 ```
 chromeApps/
   book-reader-extension/   Chrome extension (React 19 + Tailwind 4 + Vite 8)
-  book-reader-api/         Legacy backend (not used by v1.1.0; kept for reference)
+  archive/                 Legacy backend, macOS app, and old experiments (not used)
 ```
 
-> **On the backend:** Earlier 1.0.x releases supported Google sign-in and a server-side AI fallback. Starting with **v1.1.0** the extension is BYOK-only and ships without sign-in or sync. `book-reader-api/` is preserved for historical reference but is no longer required to run anything.
+> **On the backend:** Earlier 1.0.x releases supported Google sign-in and a server-side AI fallback. Starting with **v1.1.0**, the extension is BYOK-only and ships without sign-in or cloud sync. The legacy backend lives in `archive/book-reader-api/` for historical reference only.
 
 ## Tech stack
 
@@ -111,13 +111,14 @@ chromeApps/
 
 | Permission | Why |
 |---|---|
-| `storage` | Saves books, highlights, vocabulary, reading positions, settings, and (encrypted) BYOK keys locally |
+| `storage` | Saves books, highlights, vocabulary, positions, settings, and optional BYOK API keys locally |
+| `tabs` | Redirects Dia browser's internal start page (`chrome://start-page/`) to the New Tab reader via a minimal service worker (no URL logging or network calls) |
 | `api.dictionaryapi.dev` | Word definitions for the dictionary popup |
 | `translate.google.com` | Pronunciation audio fallback |
 | `api.anthropic.com` / `api.openai.com` / `generativelanguage.googleapis.com` / `openrouter.ai` | Only used when you add your own key for that provider |
 
-No `identity`, no `alarms`, no background service worker.
+No `identity`, no `alarms`, no content scripts, and no external font requests.
 
 ## License
 
-Copyright (c) 2026 Aatmik Panse. Personal and non-commercial use only — selling, sublicensing, or commercial redistribution requires explicit written permission. See [LICENCE](./LICENCE).
+MIT License. Copyright (c) 2026 Aatmik Panse. See [LICENSE](./LICENSE).

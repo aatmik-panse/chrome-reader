@@ -80,6 +80,12 @@ export function useBook() {
   // (epubjs blob URLs, archive bookkeeping) once the next one is ready.
   const previousBookRef = useRef<LoadedBook | null>(null);
 
+  useEffect(() => {
+    return () => {
+      previousBookRef.current?.epub?.dispose();
+    };
+  }, []);
+
   const loadBookFromHash = useCallback(async (hash: string) => {
     setLoading(true);
     setError(null);
@@ -132,13 +138,14 @@ export function useBook() {
     async (file: File) => {
       setLoading(true);
       setError(null);
+      let parsedEpub: ParsedEpub | undefined;
 
       try {
         const format = detectFormat(file);
         if (!format) throw new Error("Unsupported file format. Use EPUB, PDF, or TXT.");
 
         const arrayBuffer = await file.arrayBuffer();
-        const hash = computeFileHash(arrayBuffer);
+        const hash = await computeFileHash(arrayBuffer);
 
         const existing = await getBookMeta(hash);
         if (existing) {
@@ -146,21 +153,27 @@ export function useBook() {
           return;
         }
 
+        const now = Date.now();
         const meta: BookMetadata = {
           hash,
           title: file.name.replace(/\.[^.]+$/, ""),
           author: "Unknown Author",
           format,
-          addedAt: Date.now(),
+          addedAt: now,
+          lastOpenedAt: now,
           fileSize: file.size,
         };
+
+        const loaded: LoadedBook = { hash, format, metadata: meta };
 
         switch (format) {
           case "epub": {
             const parsed = await parseEpub(arrayBuffer);
+            parsedEpub = parsed;
             meta.title = parsed.title;
             meta.author = parsed.author;
             meta.totalChapters = parsed.chapters.length;
+            loaded.epub = parsed;
             break;
           }
           case "pdf": {
@@ -168,11 +181,13 @@ export function useBook() {
             if (pdfInfo.title && pdfInfo.title !== "PDF Document") meta.title = pdfInfo.title;
             meta.author = pdfInfo.author;
             meta.totalPages = pdfInfo.totalPages;
+            loaded.pdf = pdfInfo;
             break;
           }
           case "txt": {
             const parsed = await parseTxt(arrayBuffer);
             meta.title = parsed.title;
+            loaded.txt = parsed;
             break;
           }
         }
@@ -187,9 +202,16 @@ export function useBook() {
           .then((blob) => (blob ? saveThumbnail(hash, blob) : undefined))
           .catch(() => undefined);
 
+        const prior = previousBookRef.current;
+        previousBookRef.current = loaded;
+        if (prior?.epub) prior.epub.dispose();
+
+        setCurrentBookState(loaded);
+        await setCurrentBook(hash);
         await loadLibrary();
-        await loadBookFromHash(hash);
+        setLoading(false);
       } catch (e) {
+        parsedEpub?.dispose();
         setError(e instanceof Error ? e.message : "Failed to upload book");
         setLoading(false);
       }

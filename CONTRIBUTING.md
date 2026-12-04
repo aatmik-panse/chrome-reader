@@ -86,7 +86,7 @@ This is a non-negotiable: **the extension does not phone home**, and contributio
 
 - No analytics. No telemetry. No "anonymous usage stats."
 - BYOK AI requests must go from the user's browser directly to the provider. No proxy, no logging.
-- Don't add a backend dependency. The legacy `book-reader-api/` folder is reference-only.
+- Don't add a backend dependency. The legacy `archive/book-reader-api/` folder is reference-only.
 - New permissions must be justified in the PR description. Minimum-viable scope only.
 
 ## Reporting security issues
@@ -99,4 +99,4 @@ Be kind. Assume good faith. Reviewing other people's code is a gift; receiving r
 
 ## License
 
-By contributing, you agree your contributions are licensed under the project's ISC license.
+By contributing, you agree your contributions are licensed under the project's [MIT License](./LICENSE).

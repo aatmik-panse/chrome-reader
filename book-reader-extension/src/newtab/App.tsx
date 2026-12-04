@@ -34,6 +34,7 @@ import { useBookmarks } from "./hooks/useBookmarks";
 import { useVocab } from "./hooks/useVocab";
 import { VocabContext, VocabDefinition } from "./lib/vocab/types";
 import type { TocNode } from "./lib/parsers/epub";
+import { extractPlainText } from "./lib/parsers/sanitize";
 import type { SelectionOffsets } from "./hooks/useSelection";
 
 const READING_WORDS_PER_MINUTE = 230;
@@ -642,10 +643,7 @@ function EmptyStateHero({ onUploadBook, error }: EmptyStateHeroProps) {
 }
 
 function stripHtmlForCount(html: string): string {
-  if (!html) return "";
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
+  return extractPlainText(html);
 }
 
 interface LeftPanelRenderArgs {

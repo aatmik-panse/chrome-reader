@@ -7,6 +7,7 @@ import SelectionToolbar, { ToolbarAction, HighlightColor } from "./SelectionTool
 import { Highlight } from "../lib/highlights/types";
 import { renderEpubHighlightOverlays, clearHighlightOverlays } from "../lib/highlights/render";
 import { findOverlappingHighlights, offsetsFromRange } from "../lib/highlights/anchor";
+import { extractPlainText, isSafeExternalUrl } from "../lib/parsers/sanitize";
 
 interface ReaderProps {
   book: LoadedBook;
@@ -49,15 +50,20 @@ function estimateReadingTime(text: string): number {
 }
 
 function stripHtml(html: string): string {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
+  return extractPlainText(html);
 }
 
 function cleanChapterLabel(label: string): string {
   if (/\.(x?html?|xml|htm)$/i.test(label)) return "";
   if (/^[A-Z0-9!@#$%^&*()\-_=+{}\[\]|\\;:'",.<>?/~`]+$/i.test(label) && label.length > 30) return "";
   return label.trim();
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return target.isContentEditable || target.getAttribute("contenteditable") === "true";
 }
 
 function Reader({
@@ -218,9 +224,12 @@ function Reader({
     const rawHref = target.getAttribute("href");
     if (!rawHref) return;
 
-    if (/^[a-z][a-z0-9+.-]*:/i.test(rawHref)) {
-      // Absolute external link (http/https/mailto/...). Open externally so
-      // the reader tab itself doesn't navigate away.
+    if (/^[a-z][a-z0-9+.-]*:/i.test(rawHref) || rawHref.trim().startsWith("//")) {
+      // Allow only safe external schemes so javascript:, file:, or chrome: links never open.
+      if (!isSafeExternalUrl(rawHref)) {
+        event.preventDefault();
+        return;
+      }
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       window.open(rawHref, "_blank", "noopener,noreferrer");
@@ -278,13 +287,16 @@ function Reader({
   );
 
   useEffect(() => {
+    if (book.format === "pdf") return;
     const handler = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableTarget(e.target)) return;
       if (e.key === "ArrowLeft") goToChapter(chapterIndex - 1);
       if (e.key === "ArrowRight") goToChapter(chapterIndex + 1);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [chapterIndex, goToChapter]);
+  }, [book.format, chapterIndex, goToChapter]);
 
   if (book.format === "pdf") {
     if (!position) {
