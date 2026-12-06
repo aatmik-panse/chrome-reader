@@ -22,7 +22,7 @@ npx vitest run tests/themes/cascade.test.ts   # run a single test file
 npx vitest run -t "preset name"               # filter by test name
 ```
 
-The build emits two entry points (see `vite.config.ts`): `src/newtab/index.html` (the React app) and `src/background/service-worker.ts` → `service-worker.js` at the dist root. Vite copies `public/` (manifest, pdf.js, pdf.js worker, icons) into `dist/`.
+The build emits one entry point (see `vite.config.ts`): `src/newtab/index.html` (the React app). Vite copies `public/` (manifest, pdf.js, pdf.js worker, icons) into `dist/`.
 
 ## Architecture
 
@@ -40,10 +40,6 @@ Top-level orchestration is in `src/newtab/App.tsx`, which composes a set of hook
 - `usePanelState` — left/right resizable rail+panel state
 - `useSelection` — text-selection toolbar state across EPUB/PDF/TXT views
 
-### Background service worker
-
-`src/background/service-worker.ts` is minimal: it watches `chrome.tabs.onUpdated` only to redirect Dia browser's internal `chrome://start-page/` URL to the extension's New Tab page. It never redirects `chrome://newtab/`, stores no URLs, and makes zero network requests.
-
 ### Reader rendering
 
 Three formats, three render paths — kept separate on purpose:
@@ -55,7 +51,7 @@ Highlights use a content-addressed anchor scheme (`lib/highlights/anchor.ts`) �
 
 ### Manifest & permissions
 
-`public/manifest.json` is MV3. The extension overrides `newtab`, requests `storage` and `tabs`, runs the minimal service worker, and declares host permissions for the four AI providers + dictionary + Google TTS. UI fonts (`DM Sans` and `Space Mono`) are bundled locally via `@fontsource` so opening a New Tab makes zero outbound network requests.
+`public/manifest.json` is MV3. The extension overrides `newtab`, requests only `storage`, runs no background service worker, and declares host permissions for the four AI providers + dictionary + Google TTS. UI fonts (`DM Sans` and `Space Mono`) are bundled locally via `@fontsource` so opening a New Tab makes zero outbound network requests.
 
 ## Design system
 

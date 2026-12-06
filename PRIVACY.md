@@ -1,7 +1,7 @@
 # Instant Book Reader — Privacy Policy
 
-**Last updated:** 4 December 2026
-**Applies to:** Instant Book Reader for Chrome (extension ID `beconkamchfbjkplbapbkhmjdmpjfeni`), version 1.2.0 and later.
+**Last updated:** 6 December 2026
+**Applies to:** Instant Book Reader for Chrome (extension ID `beconkamchfbjkplbapbkhmjdmpjfeni`), version 1.2.1 and later.
 
 ## Summary
 
@@ -80,7 +80,6 @@ Instant Book Reader requests the smallest set of permissions needed for its feat
 | Permission | Reason |
 |---|---|
 | `storage` | Save your books, reading positions, highlights, vocabulary, settings, and optional AI API keys on this device. |
-| `tabs` | Redirect the Dia browser internal start page (`chrome://start-page/`) to the extension New Tab page. The service worker checks only for that URL prefix and does not store, log, or transmit any tab URL or browsing history. |
 | Host: `api.dictionaryapi.dev` | Fetch dictionary definitions when you click **Define**. |
 | Host: `translate.google.com` | Fetch pronunciation audio when no other recording is available. |
 | Host: `api.anthropic.com` | Send requests only when you configure an Anthropic key and trigger an AI action. |
@@ -88,11 +87,11 @@ Instant Book Reader requests the smallest set of permissions needed for its feat
 | Host: `generativelanguage.googleapis.com` | Send requests only when you configure a Google Gemini key and trigger an AI action. |
 | Host: `openrouter.ai` | Send requests only when you configure an OpenRouter key and trigger an AI action. |
 
-The extension does **not** request `identity`, `alarms`, `activeTab`, `cookies`, `webRequest`, or any other permission. It does not inject content scripts into web pages. It bundles its fonts locally and makes zero background network requests. The minimal background service worker handles only the Dia browser New Tab redirect described above.
+The extension does **not** request `tabs`, `identity`, `alarms`, `activeTab`, `cookies`, `webRequest`, or any other permission. It does not inject content scripts into web pages, does not run a background service worker, and bundles its fonts locally for zero idle network requests.
 
-## What changed from earlier versions (1.0.x → 1.2.0)
+## What changed from earlier versions (1.0.x → 1.2.1)
 
-Versions 1.0.4 and earlier offered an optional Google Sign-In for cloud sync and a server-side AI fallback. Starting with **version 1.1.0**, the extension removed sign-in, sync, and all backend communication. Starting with **version 1.1.2**, the extension added the `tabs` permission and a minimal background service worker to redirect the Dia browser start page (`chrome://start-page/`) to the New Tab reader. Starting with **version 1.2.0**, the extension bundles its UI fonts locally and sends zero idle network requests.
+Versions 1.0.4 and earlier offered an optional Google Sign-In for cloud sync and a server-side AI fallback. Starting with **version 1.1.0**, the extension removed sign-in, sync, and all backend communication. Starting with **version 1.2.0**, the extension bundles its UI fonts locally and sends zero idle network requests. Starting with **version 1.2.1**, the extension removed the `tabs` permission and the background service worker completely so browsers do not show a browsing-history permission warning.
 
 ## Data retention and deletion
 

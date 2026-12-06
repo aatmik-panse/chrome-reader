@@ -112,12 +112,11 @@ chromeApps/
 | Permission | Why |
 |---|---|
 | `storage` | Saves books, highlights, vocabulary, positions, settings, and optional BYOK API keys locally |
-| `tabs` | Redirects Dia browser's internal start page (`chrome://start-page/`) to the New Tab reader via a minimal service worker (no URL logging or network calls) |
 | `api.dictionaryapi.dev` | Word definitions for the dictionary popup |
 | `translate.google.com` | Pronunciation audio fallback |
 | `api.anthropic.com` / `api.openai.com` / `generativelanguage.googleapis.com` / `openrouter.ai` | Only used when you add your own key for that provider |
 
-No `identity`, no `alarms`, no content scripts, and no external font requests.
+No `tabs`, no `identity`, no `alarms`, no background service worker, no content scripts, and no external font requests.
 
 ## License
 
